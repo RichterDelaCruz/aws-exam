@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAA-C03 · AWS Solutions Architect Practice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-brand">
+      <span class="brand-tag">SAA-C03</span>
+      <span class="brand-title">AWS Solutions Architect</span>
+    </div>
+    <div class="header-controls">
+      <button class="btn btn-icon" id="darkToggle" aria-label="Switch to dark mode" title="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </div>
+  </header>
+
+  <main class="index-main">
+
+    <!-- Hero -->
+    <div class="page-hero">
+      <div class="hero-left">
+        <p class="hero-track">Solutions Architect &middot; SAA-C03</p>
+        <h1 class="hero-rank" id="rankLabel">Novice</h1>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat">
+          <span class="hstat-num" id="statCompleted">0</span>
+          <span class="hstat-lbl">Done</span>
+        </div>
+        <div class="hstat-sep"></div>
+        <div class="hstat">
+          <span class="hstat-num" id="statInProgress">0</span>
+          <span class="hstat-lbl">Active</span>
+        </div>
+        <div class="hstat-sep"></div>
+        <div class="hstat">
+          <span class="hstat-num" id="statAvg">&mdash;</span>
+          <span class="hstat-lbl">Avg Score</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Difficulty groups -->
+    <div class="groups-wrap" id="groupsWrap"></div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Progress is saved locally in your browser &middot; Expires after 4 hours</p>
+  </footer>
+
+  <script>
+    const EXAM_INDEX = {"minimal":[{"type":"minimal","number":1,"title":"Minimal Exam 01","totalQuestions":65,"href":"./minimal/exam-01.html"},{"type":"minimal","number":2,"title":"Minimal Exam 02","totalQuestions":65,"href":"./minimal/exam-02.html"},{"type":"minimal","number":3,"title":"Minimal Exam 03","totalQuestions":65,"href":"./minimal/exam-03.html"},{"type":"minimal","number":4,"title":"Minimal Exam 04","totalQuestions":65,"href":"./minimal/exam-04.html"},{"type":"minimal","number":5,"title":"Minimal Exam 05","totalQuestions":65,"href":"./minimal/exam-05.html"},{"type":"minimal","number":6,"title":"Minimal Exam 06","totalQuestions":65,"href":"./minimal/exam-06.html"},{"type":"minimal","number":7,"title":"Minimal Exam 07","totalQuestions":65,"href":"./minimal/exam-07.html"},{"type":"minimal","number":8,"title":"Minimal Exam 08","totalQuestions":65,"href":"./minimal/exam-08.html"},{"type":"minimal","number":9,"title":"Minimal Exam 09","totalQuestions":65,"href":"./minimal/exam-09.html"},{"type":"minimal","number":10,"title":"Minimal Exam 10","totalQuestions":65,"href":"./minimal/exam-10.html"},{"type":"minimal","number":11,"title":"Minimal Exam 11","totalQuestions":65,"href":"./minimal/exam-11.html"},{"type":"minimal","number":12,"title":"Minimal Exam 12","totalQuestions":65,"href":"./minimal/exam-12.html"},{"type":"minimal","number":13,"title":"Minimal Exam 13","totalQuestions":65,"href":"./minimal/exam-13.html"},{"type":"minimal","number":14,"title":"Minimal Exam 14","totalQuestions":65,"href":"./minimal/exam-14.html"},{"type":"minimal","number":15,"title":"Minimal Exam 15","totalQuestions":65,"href":"./minimal/exam-15.html"},{"type":"minimal","number":16,"title":"Minimal Exam 16","totalQuestions":65,"href":"./minimal/exam-16.html"}],"associate":[{"type":"associate","number":1,"title":"Associate Exam 01","totalQuestions":65,"href":"./associate/exam-01.html"},{"type":"associate","number":2,"title":"Associate Exam 02","totalQuestions":65,"href":"./associate/exam-02.html"},{"type":"associate","number":3,"title":"Associate Exam 03","totalQuestions":65,"href":"./associate/exam-03.html"},{"type":"associate","number":4,"title":"Associate Exam 04","totalQuestions":65,"href":"./associate/exam-04.html"},{"type":"associate","number":5,"title":"Associate Exam 05","totalQuestions":65,"href":"./associate/exam-05.html"},{"type":"associate","number":6,"title":"Associate Exam 06","totalQuestions":65,"href":"./associate/exam-06.html"},{"type":"associate","number":7,"title":"Associate Exam 07","totalQuestions":65,"href":"./associate/exam-07.html"},{"type":"associate","number":8,"title":"Associate Exam 08","totalQuestions":65,"href":"./associate/exam-08.html"},{"type":"associate","number":9,"title":"Associate Exam 09","totalQuestions":65,"href":"./associate/exam-09.html"},{"type":"associate","number":10,"title":"Associate Exam 10","totalQuestions":65,"href":"./associate/exam-10.html"},{"type":"associate","number":11,"title":"Associate Exam 11","totalQuestions":65,"href":"./associate/exam-11.html"},{"type":"associate","number":12,"title":"Associate Exam 12","totalQuestions":65,"href":"./associate/exam-12.html"},{"type":"associate","number":13,"title":"Associate Exam 13","totalQuestions":65,"href":"./associate/exam-13.html"},{"type":"associate","number":14,"title":"Associate Exam 14","totalQuestions":65,"href":"./associate/exam-14.html"},{"type":"associate","number":15,"title":"Associate Exam 15","totalQuestions":65,"href":"./associate/exam-15.html"},{"type":"associate","number":16,"title":"Associate Exam 16","totalQuestions":65,"href":"./associate/exam-16.html"}]};
+  </script>
+  <script>
+    (function () {
+      // ── Dark mode ──────────────────────────────────────────────────────────
+      const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      const ICON_SUN  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+      const darkToggle = document.getElementById('darkToggle');
+      const applyDark = (on) => {
+        document.body.classList.toggle('dark', on);
+        darkToggle.innerHTML = on ? ICON_SUN : ICON_MOON;
+        darkToggle.setAttribute('aria-label', on ? 'Switch to light mode' : 'Switch to dark mode');
+        localStorage.setItem('darkMode', on ? '1' : '0');
+      };
+      applyDark(localStorage.getItem('darkMode') === '1');
+      darkToggle.addEventListener('click', () => applyDark(!document.body.classList.contains('dark')));
+
+      // ── Config ─────────────────────────────────────────────────────────────
+      const GROUPS = [
+        { label: 'Easy',   sublabel: 'Exams 01–04 · Foundation concepts',       nums: [1, 2, 3, 4]     },
+        { label: 'Medium', sublabel: 'Exams 05–08 · Intermediate scenarios',     nums: [5, 6, 7, 8]     },
+        { label: 'Hard',   sublabel: 'Exams 09–12 · Complex architectures',      nums: [9, 10, 11, 12]  },
+        { label: 'Expert', sublabel: 'Exams 13–16 · Exam-grade difficulty',      nums: [13, 14, 15, 16] },
+      ];
+      const RANKS = [
+        [16, 'Solutions Architect'], [12, 'Professional'],
+        [8, 'Practitioner'], [4, 'Apprentice'], [0, 'Novice'],
+      ];
+      const TTL = 4 * 60 * 60 * 1000;
+
+      function getSaved(exam) {
+        const key = `exam-${exam.type}-${String(exam.number).padStart(2, '0')}`;
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return null;
+          const data = JSON.parse(raw);
+          if (!data.savedAt || Date.now() - data.savedAt > TTL) { localStorage.removeItem(key); return null; }
+          return data;
+        } catch (_) { return null; }
+      }
+
+      // ── Build ──────────────────────────────────────────────────────────────
+      const exams = EXAM_INDEX.minimal;
+      let totalDone = 0, totalActive = 0, scoreSum = 0, scoreCount = 0;
+      const wrap = document.getElementById('groupsWrap');
+
+      GROUPS.forEach(group => {
+        let groupDone = 0;
+
+        const section = document.createElement('div');
+        section.className = 'exam-group';
+
+        const header = document.createElement('div');
+        header.className = 'group-header';
+        const countSpan = document.createElement('span');
+        countSpan.className = 'group-count';
+        header.innerHTML = `
+          <div class="group-label-wrap">
+            <span class="group-label">${group.label}</span>
+            <span class="group-sublabel">${group.sublabel}</span>
+          </div>
+        `;
+        header.appendChild(countSpan);
+        section.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'exam-grid';
+
+        group.nums.forEach(num => {
+          const exam = exams.find(e => e.number === num);
+          if (!exam) return;
+
+          const saved     = getSaved(exam);
+          const answered  = saved?.answers ? Object.keys(saved.answers).length : 0;
+          const submitted = !!(saved?.submitted);
+          const score     = typeof saved?.scorePercent === 'number' ? saved.scorePercent : null;
+          const pct       = Math.round((answered / exam.totalQuestions) * 100);
+          const padNum    = String(num).padStart(2, '0');
+
+          if (submitted) {
+            groupDone++; totalDone++;
+            if (score !== null) { scoreSum += score; scoreCount++; }
+          } else if (answered > 0) {
+            totalActive++;
+          }
+
+          // Score / status badge
+          let badge = '';
+          if (submitted && score !== null) {
+            badge = `<span class="card-score ${score >= 72 ? 'score-pass' : 'score-fail'}">${score}%</span>`;
+          } else if (submitted) {
+            badge = `<span class="card-status status-done">Done</span>`;
+          } else if (answered > 0) {
+            badge = `<span class="card-status status-active">In progress</span>`;
+          }
+
+          const btnLabel = submitted ? 'Review' : answered > 0 ? 'Resume' : 'Start';
+          const btnClass = answered > 0 && !submitted ? 'btn-primary' : 'btn-secondary';
+
+          const card = document.createElement('div');
+          card.className = 'exam-card' + (submitted ? ' is-done' : answered > 0 ? ' is-active' : '');
+          card.innerHTML = `
+            <div class="ec-top">
+              <span class="ec-num">${padNum}</span>
+              ${badge}
+            </div>
+            <div class="ec-progress">
+              <div class="ec-bar"><div class="ec-fill" style="width:${pct}%"></div></div>
+              <span class="ec-label">${answered} of ${exam.totalQuestions} questions</span>
+            </div>
+            <a href="${exam.href}" class="btn ${btnClass} ec-btn">${btnLabel}</a>
+          `;
+          grid.appendChild(card);
+        });
+
+        countSpan.textContent = `${groupDone} / 4`;
+        section.appendChild(grid);
+        wrap.appendChild(section);
+      });
+
+      // ── Stats ──────────────────────────────────────────────────────────────
+      document.getElementById('statCompleted').textContent = totalDone;
+      document.getElementById('statInProgress').textContent = totalActive;
+      document.getElementById('statAvg').textContent = scoreCount > 0
+        ? Math.round(scoreSum / scoreCount) + '%' : '—';
+
+      const rank = RANKS.find(([t]) => totalDone >= t)[1];
+      document.getElementById('rankLabel').textContent = rank;
+    })();
+  </script>
+</body>
+</html>

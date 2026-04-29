@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>%%EXAM_TITLE%% — AWS SAA-C03</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a href="../index.html" class="back-link">← All Exams</a>
+    <h1 class="exam-title" id="examTitle">%%EXAM_TITLE%%</h1>
+    <div class="header-controls">
+      <span class="progress-text" id="progressText">0 / 65</span>
+      <button class="btn btn-secondary" id="submitBtn">Submit Exam</button>
+      <button class="btn btn-icon" id="darkToggle" aria-label="Switch to dark mode" title="Toggle dark mode"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="exam-layout">
+    <!-- Sidebar: question number grid -->
+    <aside class="question-sidebar" id="sidebar">
+      <div class="sidebar-title">Questions</div>
+      <div class="question-grid" id="questionGrid"></div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="exam-main" id="examMain">
+
+      <!-- Active exam view -->
+      <div id="examView">
+        <div class="question-card" id="questionCard">
+          <div class="question-header">
+            <span class="question-domain" id="questionDomain"></span>
+            <span class="question-num" id="questionNum"></span>
+          </div>
+          <p class="question-text" id="questionText"></p>
+          <div class="options-list" id="optionsList"></div>
+        </div>
+
+        <!-- Feedback panel (shown after answering) -->
+        <div class="feedback-panel hidden" id="feedbackPanel">
+          <div class="feedback-result" id="feedbackResult"></div>
+          <div class="feedback-explanation prose" id="feedbackExplanation"></div>
+          <div class="feedback-resources" id="feedbackResources"></div>
+          <!-- review-extensions.js injects DeepSeek button + search links here -->
+          <div class="feedback-ai" id="feedbackAI"></div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-bar">
+          <button class="btn btn-secondary" id="prevBtn" disabled>← Prev</button>
+          <button class="btn btn-primary" id="nextBtn">Next →</button>
+        </div>
+      </div>
+
+      <!-- Review mode (shown after submit) -->
+      <div id="reviewView" class="hidden">
+        <div class="score-banner" id="scoreBanner"></div>
+        <div class="domain-breakdown" id="domainBreakdown"></div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Resume modal -->
+  <div class="modal-overlay hidden" id="resumeModal">
+    <div class="modal-box">
+      <h2>Resume Previous Session?</h2>
+      <p id="resumeInfo"></p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="resumeYes">Resume</button>
+        <button class="btn btn-secondary" id="resumeNo">Start Fresh</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded exam data (injected by build.js)
+    const QUESTIONS = %%QUESTIONS%%;
+    const EXAM_META = %%EXAM_META%%;
+  </script>
+  <!-- Markdown rendering + sanitization -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+
+  <!-- Mermaid diagram rendering (startOnLoad:false — we call mermaid.run() manually) -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    (function () {
+      var _dark = localStorage.getItem('darkMode') === '1';
+      mermaid.initialize({ startOnLoad: false, suppressErrors: true, theme: _dark ? 'dark' : 'default' });
+    })();
+  </script>
+
+  <script src="../exam.js"></script>
+  <script src="../review-extensions.js"></script>
+</body>
+</html>
