@@ -455,6 +455,15 @@
       : dirty;
     container.innerHTML = clean;
 
+    // Wrap tables for horizontal drag-scroll on mobile (no visible scrollbar)
+    container.querySelectorAll('table').forEach(table => {
+      if (table.parentElement.classList.contains('table-scroll-wrapper')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll-wrapper';
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
+
     // Convert marked.js output (<pre><code class="language-mermaid">) into .mermaid divs
     container.querySelectorAll('pre code.language-mermaid').forEach(codeEl => {
       const div = document.createElement('div');
