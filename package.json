@@ -7,7 +7,9 @@
     "dev": "node build.js && open public/index.html"
   },
   "dependencies": {
-    "csv-parse": "^5.5.6",
+    "csv-parse": "^5.5.6"
+  },
+  "devDependencies": {
     "puppeteer": "^24.42.0"
   },
   "engines": {
