@@ -138,20 +138,16 @@ flowchart TD
 flowchart TD
     A[Internet User] --> B[Application Load Balancer Layer 7]
     B --> C[AWS Load Balancer Controller]
-    C --> D[Ingress Resource /customers]
-    C --> E[Ingress Resource /orders]
+    C --> D[Ingress Resource customers]
+    C --> E[Ingress Resource orders]
     D --> F[K8s Service: Customer]
     F --> G[Pod: Customer Service]
     E --> H[K8s Service: Order]
     H --> I[Pod: Order Service]
     
     J[Success] --> K[ALB inspects path]
-    K --> L[/customers -> Customer Pod]
-    K --> M[/orders -> Order Pod]
-<!-- MERMAID_UNFIXABLE: Error: Lexical error on line 12. Unrecognized text.
-...mers -> Customer Pod]    K --> M[/order
------------------------^
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/mermaid/dist/chunks/mermaid.esm/flowDiagram-ZXTF6DY4.mjs -->
+    K --> L[customers points to Customer Pod]
+    K --> M[orders points to Order Pod]
 ```
 
 ### 5. Architect's Rule of Thumb
@@ -983,18 +979,13 @@ If you see **""runs once daily""** and **""takes more than 15 minutes""**, the a
 
 ```mermaid
 flowchart TD
-    subgraph ""Current State (Failure)""
+    subgraph CurrentState [Current State - Failure]
         A[Users] --> B[Ecommerce App on EC2]
-        B --> C[PostgreSQL on EC2<br/>(Self-Managed)]
-        C --> D[Traffic Spike<br/>Monthly Sales Event]
-        D --> E[Connection Pool Exhausted<br/>High CPU/Memory]
-        E --> F[Application Errors<br/>Connection Timeouts]
+        B --> C[PostgreSQL on EC2 - Self-Managed]
+        C --> D[Traffic Spike - Monthly Sales Event]
+        D --> E[Connection Pool Exhausted - High CPU/Memory]
+        E --> F[Application Errors - Connection Timeouts]
     end
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 4:
-...stgreSQL on EC2<br/>(Self-Managed)]    
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 #### Diagram B: Target Architecture (Solution)
@@ -3364,16 +3355,11 @@ flowchart TD
     D --> F{AWS reclaims Spot Instance}
     F --> G[Core Node Terminated]
     G --> H[HDFS Data Lost]
-    H --> I[Job Fails / Data Corruption]
+    H --> I[Job Fails or Data Corruption]
     E --> J{Spot Instance reclaimed}
     J --> K[Task Node Terminated]
     K --> L[Task Retries on another node]
-    L --> M[Job Continues (No data loss)]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 14:
-...--> M[Job Continues (No data loss)]
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Parser. -->
+    L --> M[Job Continues - No data loss]
 ```
 
 #### Diagram B: Target Architecture (Correct Answer)

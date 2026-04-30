@@ -1417,37 +1417,27 @@ flowchart TD
 #### Diagram A: Failure State (Current On-Premises)
 ```mermaid
 flowchart TD
-    subgraph On-Premises Data Center
-        A[User Requests] --> B[Kubernetes Cluster<br>(Self-Managed)]
-        B --> C[Container App<br>(AMQP Client)]
-        C -- AMQP Protocol --> D[Message Queue<br>(Self-Managed Broker)]
+    subgraph OnPrem [On-Premises Data Center]
+        A[User Requests] --> B[Kubernetes Cluster - Self-Managed]
+        B --> C[Container App - AMQP Client]
+        C -- AMQP Protocol --> D[Message Queue - Self-Managed Broker]
     end
 
     E[Scalability Bottleneck] -.-> B
     F[High Maintenance Overhead] -.-> D
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 3:
-...ernetes Cluster<br/>(Self-Managed)]    
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 #### Diagram B: Target Architecture (AWS with Least Overhead)
 ```mermaid
 flowchart TD
-    subgraph AWS Cloud
-        G[User Requests] --> H[Amazon EKS<br>(Managed Kubernetes)]
-        H --> I[Container App<br>(AMQP Client - Unchanged)]
-        I -- AMQP Protocol --> J[Amazon MQ<br>(Managed Broker)]
+    subgraph AWSCloud [AWS Cloud]
+        G[User Requests] --> H[Amazon EKS - Managed Kubernetes]
+        H --> I[Container App - AMQP Client Unchanged]
+        I -- AMQP Protocol --> J[Amazon MQ - Managed Broker]
     end
 
     K[Auto-scaling] -.-> H
     L[Managed Patching] -.-> J
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 3:
-...-> H[Amazon EKS<br/>(Managed Kubernetes)
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Par -->
 ```
 
 ### 5. Architect's Rule of Thumb

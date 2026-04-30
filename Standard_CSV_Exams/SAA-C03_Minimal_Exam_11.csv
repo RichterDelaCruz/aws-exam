@@ -5424,12 +5424,12 @@ The script and the application compete for the same single database resource.
 
 ```mermaid
 flowchart TD
-    subgraph ""AWS Cloud""
-        subgraph ""Availability Zone A""
+    subgraph AWSCloud [AWS Cloud]
+        subgraph AZ_A [Availability Zone A]
             A[Critical Application] -->|Read/Write| P[(Primary RDS Instance)]
         end
-        subgraph ""Availability Zone B""
-            S[(Standby RDS Instance<br/>Multi-AZ - Idle)]
+        subgraph AZ_B [Availability Zone B]
+            S[Standby RDS Instance - Multi-AZ Idle]
         end
         R[Reporting Script] -->|Reads for Report| P
     end
@@ -5437,11 +5437,6 @@ flowchart TD
     style P fill:#f9f,stroke:#333,stroke-width:2px
     style R fill:#ffcccc,stroke:#ff0000,stroke-width:2px
     style A fill:#ccffcc,stroke:#333,stroke-width:2px
-    linkStyle 2 stroke:red,stroke-width:3px;
-<!-- MERMAID_UNFIXABLE: TypeError: Cannot set properties of undefined (setting 'style')
-https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/mermaid/dist/chunks/mermaid.esm/flowDiagram-ZXTF6DY4.mjs:373:31
-Array.forEach (<anonymous>)
-    at #evaluate (file:///opt/homebrew/ -->
 ```
 
 #### Diagram B: Target Architecture (Solution)

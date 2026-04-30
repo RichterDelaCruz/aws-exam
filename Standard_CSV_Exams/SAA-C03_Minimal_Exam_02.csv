@@ -4295,18 +4295,13 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[Internet / Attacker Botnet] -->|Direct Traffic| B[EC2 Instance (Public IP)]
+    A[Internet / Attacker Botnet] -->|Direct Traffic| B[EC2 Instance Public IP]
     B -->|Overwhelmed| C{Server Failure}
     C -->|Downtime| D[Website Unavailable]
-    
-    subgraph ""VPC""
+
+    subgraph VPC [VPC]
         B
     end
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 2:
-...fic| B[EC2 Instance (Public IP)]    B -
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 #### Diagram B: Target Architecture (With Shield Advanced & CloudFront)

@@ -27,34 +27,24 @@ question_number,domain,question_text,option_a,option_b,option_c,option_d,correct
 
 ```mermaid
 flowchart TD
-    A[User Requests Website] --> B{Route 53 DNS Query};
-    B -->|Health Check: FAIL| C[Route 53 Returns S3 Bucket Alias];
-    C --> D[User is served static error page from S3];
-    E[ALB (Primary) - Unhealthy] --> F[Route 53 Health Check Fails];
-    F --> B;
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 5:
-... from S3]    E[ALB (Primary) - Unhealth
-----------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Parse -->
+    A[User Requests Website] --> B{Route 53 DNS Query}
+    B -->|Health Check: FAIL| C[Route 53 Returns S3 Bucket Alias]
+    C --> D[User is served static error page from S3]
+    E[ALB Primary - Unhealthy] --> F[Route 53 Health Check Fails]
+    F --> B
 ```
 
 #### Diagram B: Target Architecture (The correct solution)
 
 ```mermaid
 flowchart TD
-    A[User Requests Website] --> B{Route 53 DNS Query};
-    B -->|Health Check: PASS| C[Route 53 Returns ALB Alias];
-    C --> D[User is served primary website from ALB];
-    E[ALB (Primary) - Healthy] --> F[Route 53 Health Check Passes];
-    F --> B;
-    G[S3 Bucket (Failover) - Static Error Page] --> H[Route 53 Failover Record];
-    H --> B;
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 5:
-...from ALB]    E[ALB (Primary) - Healthy]
-----------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Parse -->
+    A[User Requests Website] --> B{Route 53 DNS Query}
+    B -->|Health Check: PASS| C[Route 53 Returns ALB Alias]
+    C --> D[User is served primary website from ALB]
+    E[ALB Primary - Healthy] --> F[Route 53 Health Check Passes]
+    F --> B
+    G[S3 Bucket Failover - Static Error Page] --> H[Route 53 Failover Record]
+    H --> B
 ```
 
 ### 5. Architect's Rule of Thumb
@@ -1362,18 +1352,13 @@ Here are simple Google search queries to learn each key concept:
 
 ```mermaid
 flowchart TD
-    A[Prior Organization<br>Management Account] --> B[OU: Business 1]
+    A[Prior Organization Management Account] --> B[OU: Business 1]
     A --> C[OU: Business 2]
-    A --> D[OU: R&D Account<br>(still member)]
-    E[New Management Account<br>(for R&D)] --> F[Attempts to invite R&D Account]
-    D -- ""❌ Cannot accept invite<br>(still member of prior org)"" --> F
+    A --> D[OU: R&D Account - still member]
+    E[New Management Account for R&D] --> F[Attempts to invite R&D Account]
+    D -- Cannot accept invite - still member of prior org --> F
     style D fill:#f9f,stroke:#333,stroke-width:2px
     style F fill:#ffcccc,stroke:#ff0000
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 4:
-...[OU: R&D Account<br>(still member)]    
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 #### Diagram B: Target Architecture (Correct flow)
@@ -2988,16 +2973,11 @@ Use these short Google search queries to deepen your understanding:
 flowchart TD
     A[Event Trigger] --> B[Lambda Invocation]
     B --> C{Is there a warm instance?}
-    C -- No --> D[Initialize JVM & Load Classes]
-    D --> E[High Latency (Cold Start)]
+    C -- No --> D[Initialize JVM and Load Classes]
+    D --> E[High Latency - Cold Start]
     E --> F[Execute Function]
     C -- Yes --> F
     F --> G[Return Response]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 5:
-... --> E[High Latency (Cold Start)]    E 
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 #### Diagram B: Target Architecture (SnapStart)

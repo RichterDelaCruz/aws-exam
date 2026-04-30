@@ -1811,17 +1811,12 @@ flowchart TD
     A[User makes API call] --> B{Is action ec2:StopInstances or ec2:TerminateInstances?}
     B -- Yes --> C{Is region us-east-1?}
     C -- Yes --> D{Is MFA present?}
-    D -- No --> E[Deny condition met: Deny applies]
+    D -- No --> E[Deny condition met - Deny applies]
     E --> F[Action DENIED]
     B -- No --> G[Allow applies for all other EC2 actions in us-east-1]
     G --> H[Action ALLOWED]
-    C -- No --> I[Allow does not apply (region mismatch)]
-    I --> J[Default Deny: Action DENIED]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 9:
-...llow does not apply (region mismatch)] 
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
+    C -- No --> I[Allow does not apply - region mismatch]
+    I --> J[Default Deny - Action DENIED]
 ```
 
 #### Diagram B: Target Architecture (MFA present)

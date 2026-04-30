@@ -154,21 +154,16 @@ flowchart TD
     User[User Browser] -->|1. Request for index.html| CF[CloudFront Edge Location]
     CF -->|2. Check Cache| Cache{Cache Hit?}
     Cache -->|Yes: Serve cached copy| User
-    Cache -->|No: Forward to Origin| LE[Lambda@Edge: Viewer Request]
-    LE -->|3. Add Expires header: +2 min| S3[S3 Origin Bucket]
-    S3 -->|4. Returns object + Expires header| CF
+    Cache -->|No: Forward to Origin| LE[LambdaEdge - Viewer Request]
+    LE -->|3. Add Expires header plus 2 min| S3[S3 Origin Bucket]
+    S3 -->|4. Returns object with Expires header| CF
     CF -->|5. Cache object for 2 min| CF
     CF -->|6. Serve object| User
 
-    subgraph ""Performance & Freshness""
+    subgraph Performance [Performance and Freshness]
         C[Low Latency for repeat requests]
         D[Stale content max 2 minutes]
     end
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 5:
-... Forward to Origin| LE[Lambda@Edge: View
------------------------^
-Expecting 'AMP', 'COLON', 'DOWN', 'DEFAULT', 'NUM', 'COMMA', 'NODE_STRING', 'BRKT', 'MINUS', 'MULT', 'UNICODE_TEXT', got 'LINK_ID'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/ -->
 ```
 
 ### 5. Architect's Rule of Thumb
@@ -3845,17 +3840,14 @@ flowchart TD
 ```mermaid
 flowchart TD
     User[User in Asia] -->|Request| CF[CloudFront Edge Location in Singapore]
-    CF -->|Trigger| LEdge[Lambda@Edge at Edge]
+    CF -->|Trigger| LEdge[LambdaEdge at Edge]
     LEdge -->|Check token| Cognito[Amazon Cognito User Pool]
-    Cognito -->|Valid/Invalid| LEdge
-    LEdge -->|Allow/Deny| CF
+    Cognito -->|Valid or Invalid| LEdge
+    LEdge -->|Allow or Deny| CF
     CF -->|Serve cached content| User
-    Note[Latency: <50ms - auth & content served from edge]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 3:
-...    CF -->|Trigger| LEdge[Lambda@Edge at
------------------------^
-Expecting 'AMP', 'COLON', 'DOWN', 'DEFAULT', 'NUM', 'COMMA', 'NODE_STRING', 'BRKT', 'MINUS', 'MULT', 'UNICODE_TEXT', got 'LINK_ID'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/ -->
+    
+    NOTE[Note: Latency less than 50ms - auth and content served from edge]
+    style NOTE fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray:5 5
 ```
 
 ### 5. Architect's Rule of Thumb

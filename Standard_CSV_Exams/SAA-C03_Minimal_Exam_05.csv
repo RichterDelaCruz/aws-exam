@@ -2876,17 +2876,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph On-Premises Data Center
+    subgraph On_Premises [On-Premises Data Center]
         A[End Users] --> B[Existing File Server]
-        B -- iSCSI Mount --> C[Local Storage Server<br/>(Single Point of Failure)]
+        B -- iSCSI Mount --> C[Local Storage Server - Single Point of Failure]
     end
 
-    C -- ""Hundreds of TB<br/>No Backup"" --> D[Risk: Total Data Loss<br/>if Storage Server Fails]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 4:
-...Storage Server<br />(Single Point of Fai
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Par -->
+    C -- Hundreds of TB - No Backup --> D[Risk: Total Data Loss if Storage Server Fails]
 ```
 
 #### Diagram B: Target Architecture (Correct Answer D)
@@ -4005,14 +4000,9 @@ flowchart TD
     E --> F[High costs remain]
     
     A --> G{Reviews wrong check?}
-    G -->|Yes| H[Reviews ""Service Limits"" or ""Security""]
+    G -->|Yes| H[Reviews Service Limits or Security]
     H --> I[No cost reduction insight]
     I --> F
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 8:
-...-->|Yes| H[Reviews ""Service Limits"" or ""
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'STR'
-Pa -->
 ```
 
 #### Diagram B: Target Architecture (Correct Solution)
@@ -5435,24 +5425,19 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A[On-Premises Windows File Server<br>30 TB Data] --> B{Chosen Solution}
+    A[On-Premises Windows File Server - 30 TB Data] --> B{Chosen Solution}
     
     B --> C[AWS Snowcone]
-    C --> D[Physical Shipping (2-3 days)]
+    C --> D[Physical Shipping - 2 to 3 days]
     D --> E[Data Ingest to AWS]
-    E --> F[Total Time > 5 Days<br>No Bandwidth Control]
+    E --> F[Total Time More Than 5 Days - No Bandwidth Control]
     
     B --> G[AWS Transfer Family]
     G --> H[Single-Threaded FTP/SFTP]
-    H --> I[Slow Transfer Speed<br>Cannot Throttle Bandwidth]
-    I --> J[Exceeds 5-Day Deadline<br>Network Congestion]
+    H --> I[Slow Transfer Speed - Cannot Throttle Bandwidth]
+    I --> J[Exceeds 5-Day Deadline - Network Congestion]
     
-    J --> K[FAILURE: Missed Deadline<br>Impact on Other Departments]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 4:
-...D[Physical Shipping (2-3 days)]    D --
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
+    J --> K[FAILURE - Missed Deadline - Impact on Other Departments]
 ```
 
 #### Diagram B: Target Architecture (Correct Solution using AWS DataSync)

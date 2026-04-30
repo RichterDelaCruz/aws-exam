@@ -155,7 +155,12 @@
 
     $questionDomain.textContent = q.domain;
     $questionNum.textContent = `Question ${currentIndex + 1} of ${QUESTIONS.length}`;
-    $questionText.textContent = q.question;
+    if (window.DOMPurify) {
+      $questionText.innerHTML = window.DOMPurify.sanitize(q.question, { ADD_ATTR: ['class'] });
+      prettyPrintCodeBlocks($questionText);
+    } else {
+      $questionText.textContent = q.question;
+    }
 
     // Build options
     $optionsList.innerHTML = '';
@@ -229,7 +234,7 @@
       : `<span class="result-indicator result-incorrect">Incorrect</span> The correct answer is <strong>${escapeHTML(q.correct)}</strong>.`;
 
     // Explanation (Minimal exams only) — rendered as markdown + Mermaid
-    renderExplanation($feedbackExplanation, q.explanation || '');
+    renderExplanation($feedbackExplanation, q.explanation || '', `Q${q.number} (${examType} ${examNum})`);
 
     // Resources
     $feedbackResources.innerHTML = '';
@@ -348,7 +353,7 @@
           <span>Question ${i + 1}</span>
           <span class="review-domain">${escapeHTML(q.domain || '')}</span>
         </div>
-        <p class="review-question">${escapeHTML(q.question)}</p>
+        <p class="review-question">${window.DOMPurify ? window.DOMPurify.sanitize(q.question, { ADD_ATTR: ['class'] }) : escapeHTML(q.question)}</p>
         <div class="review-answers">
           <div class="review-answer-row">
             <span class="review-answer-label">Your answer:</span>
@@ -365,8 +370,11 @@
         <div class="review-ai" data-question-index="${i}"></div>
       `;
 
+      const reviewQuestion = card.querySelector('.review-question');
+      if (reviewQuestion) prettyPrintCodeBlocks(reviewQuestion);
+
       if (q.explanation) {
-        renderExplanation(card.querySelector('.review-explanation'), q.explanation);
+        renderExplanation(card.querySelector('.review-explanation'), q.explanation, `Q${q.number} (${examType} ${examNum})`);
       }
 
       $reviewList.appendChild(card);
@@ -414,14 +422,34 @@
     }
   }
 
+  // ── Pretty-print JSON inside <pre><code> blocks ────────────────────────────
+  function prettyPrintCodeBlocks(container) {
+    container.querySelectorAll('pre code').forEach(codeEl => {
+      const raw = codeEl.textContent.trim();
+      if (!raw.startsWith('{') && !raw.startsWith('[')) return;
+      try {
+        const parsed = JSON.parse(raw);
+        codeEl.textContent = JSON.stringify(parsed, null, 2);
+      } catch (_) {}
+    });
+  }
+
   // ── Explanation renderer (markdown + Mermaid) ───────────────────────────────
-  function renderExplanation(container, rawText) {
+  function renderExplanation(container, rawText, label) {
     if (!rawText) { container.innerHTML = ''; return; }
+
+    // Convert section 6 "Learning Resources" backtick queries into clickable Google search links
+    const processedText = rawText.replace(
+      /(###\s*6\.\s[\s\S]*?)(?=###\s*\d|$)/,
+      (section) => section.replace(/^- `([^`\n]+)`$/mg,
+        (_, q) => `- [${q}](https://www.google.com/search?q=${encodeURIComponent(q)})`
+      )
+    );
 
     // Parse markdown → HTML and sanitize (DOMPurify prevents XSS from LLM output)
     const dirty = (window.marked && window.DOMPurify)
-      ? window.marked.parse(rawText)
-      : `<p>${escapeHTML(rawText)}</p>`; // graceful fallback if CDNs fail
+      ? window.marked.parse(processedText)
+      : `<p>${escapeHTML(processedText)}</p>`; // graceful fallback if CDNs fail
     const clean = window.DOMPurify
       ? window.DOMPurify.sanitize(dirty, { ADD_ATTR: ['target', 'rel'] })
       : dirty;
@@ -439,9 +467,16 @@
     if (window.mermaid) {
       const nodes = Array.from(container.querySelectorAll('.mermaid'));
       if (nodes.length) {
-        window.mermaid.run({ nodes }).catch(() => {
-          nodes.forEach(el => {
+        nodes.forEach((el, i) => {
+          window.mermaid.run({ nodes: [el] }).catch(err => {
             if (!el.querySelector('svg')) {
+              const diagramNum = i + 1;
+              console.warn(
+                `[Mermaid] Failed to render diagram #${diagramNum}` +
+                (label ? ` — ${label}` : '') +
+                '\nError:', err,
+                '\nContent:', el.textContent.trim()
+              );
               const pre = document.createElement('pre');
               pre.className = 'mermaid-fallback';
               pre.textContent = el.textContent;

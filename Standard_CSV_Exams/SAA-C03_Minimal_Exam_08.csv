@@ -1076,12 +1076,9 @@ flowchart TD
     style B fill:#ff6,stroke:#333,stroke-width:2px
     style C fill:#f96,stroke:#333,stroke-width:2px
     linkStyle 0,1 stroke:red,stroke-width:2px
-    note right of B: NTFS ACLs lost here
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 8:
-...-width:2px    note right of B: ""NTFS AC
-----------------------^
-Expecting 'SEMI', 'NEWLINE', 'EOF', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-cl -->
+    
+    NOTE[Note: NTFS ACLs lost here] -.-> B
+    style NOTE fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray:5 5
 ```
 
 #### Diagram B: Target Architecture (Direct DataSync or Snowcone)
@@ -1098,13 +1095,11 @@ flowchart TD
     style D fill:#9f9,stroke:#333,stroke-width:2px
     style E fill:#9f9,stroke:#333,stroke-width:2px
     linkStyle 0,1,2,3 stroke:green,stroke-width:2px
-    note right of B: Preserves NTFS ACLs
-    note right of E: Preserves NTFS ACLs
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 12:
-...-width:2px    note right of B: Preserve
-----------------------^
-Expecting 'SEMI', 'NEWLINE', 'EOF', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-c -->
+    
+    NOTE1[Note: Preserves NTFS ACLs] -.-> B
+    NOTE2[Note: Preserves NTFS ACLs] -.-> E
+    style NOTE1 fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray:5 5
+    style NOTE2 fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray:5 5
 ```
 
 ### 5. Architect's Rule of Thumb

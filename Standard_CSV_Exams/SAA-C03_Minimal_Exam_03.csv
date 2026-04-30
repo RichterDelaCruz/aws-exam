@@ -4860,14 +4860,12 @@ flowchart TD
     ALB -->|Returns file| GA
     GA -->|Returns file| User1
     GA -->|Returns file| User2
+    
+    NOTE[Note: No caching - every request hits S3 directly] -.-> GA
+    
     style S3 fill:#f9f,stroke:#333,stroke-width:2px
     style GA fill:#ffcccc,stroke:#ff0000,stroke-width:2px
-    note right of GA: No caching - every request hits S3 directly
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 12:
-...-width:2px    note right of GA: No cach
-----------------------^
-Expecting 'SEMI', 'NEWLINE', 'EOF', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-c -->
+    style NOTE fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray: 5 5
 ```
 
 #### Diagram B: Target Architecture (Using CloudFront)
@@ -4883,16 +4881,15 @@ flowchart TD
     S3 -->|Returns file to edge| CF2
     CF1 -->|Caches & serves to user| User1
     CF2 -->|Caches & serves to user| User2
+    
+    NOTE1[Note: Cached at edge - low latency] -.-> CF1
+    NOTE2[Note: Cached at edge - low latency] -.-> CF2
+    
     style S3 fill:#f9f,stroke:#333,stroke-width:2px
     style CF1 fill:#ccffcc,stroke:#00aa00,stroke-width:2px
     style CF2 fill:#ccffcc,stroke:#00aa00,stroke-width:2px
-    note right of CF1: Cached at edge - low latency
-    note right of CF2: Cached at edge - low latency
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 15:
-...-width:2px    note right of CF1: Cached
-----------------------^
-Expecting 'SEMI', 'NEWLINE', 'EOF', 'AMP', 'START_LINK', 'LINK', 'LINK_ID', got 'NODE_STRING'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-c -->
+    style NOTE1 fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray:5 5
+    style NOTE2 fill:#fff,stroke:#666,stroke-width:1px,stroke-dasharray:5 5
 ```
 
 ### 5. Architect’s Rule of Thumb

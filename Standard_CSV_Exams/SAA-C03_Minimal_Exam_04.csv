@@ -773,20 +773,15 @@ Here are simple Google search queries to deepen your understanding:
 ```mermaid
 flowchart TD
     Client -->|HTTPS| ALB
-    ALB -->|KMS ""certificates""| EC2_EBS
+    ALB -->|KMS certificates| EC2_EBS
     EC2_EBS -->|ACM encrypts EBS| Aurora
     Aurora -->|ACM encrypts storage| Aurora_Storage
 
-    subgraph ""Failure: Services swapped""
-        ALB[ALB - KMS used for TLS (wrong)]
-        EC2_EBS[EC2 + EBS - ACM used for at-rest (wrong)]
-        Aurora[Aurora - ACM used for at-rest (wrong)]
+    subgraph Failure [Failure: Services swapped]
+        ALB[ALB - KMS used for TLS wrong]
+        EC2_EBS[EC2 + EBS - ACM used for at-rest wrong]
+        Aurora[Aurora - ACM used for at-rest wrong]
     end
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 8:
-... - KMS used for TLS (wrong)]        EC2
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 #### Diagram B: Target Architecture (Correct Answer C)
@@ -5106,23 +5101,21 @@ flowchart TD
 flowchart TD
     User_Mobile[User on Mobile Device] -->|Request: User-Agent: Mobile| CF[Amazon CloudFront Edge Location]
     User_Desktop[User on Desktop] -->|Request: User-Agent: Desktop| CF
-    subgraph ""CloudFront Edge""
-        LLE[Lambda@Edge Function]
+    
+    subgraph CloudFront_Edge [CloudFront Edge]
+        LLE[LambdaEdge Function]
         Cache[CloudFront Cache]
     end
+    
     CF --> LLE
-    LLE -->|Inspects User-Agent & Rewrites Path to /mobile/| Cache
-    LLE -->|Inspects User-Agent & Rewrites Path to /desktop/| Cache
+    LLE -->|Inspects User-Agent and Rewrites Path to mobile| Cache
+    LLE -->|Inspects User-Agent and Rewrites Path to desktop| Cache
     Cache -->|Cache Miss - Forwards Request| ALB[Application Load Balancer]
     ALB -->|Routes to correct instance group| ASG[Auto Scaling Group - Multi-AZ]
     ASG --> EC2_Mobile[EC2 - Mobile Content]
     ASG --> EC2_Desktop[EC2 - Desktop Content]
     Cache -->|Cache Hit - Returns Correct Version| User_Mobile
     Cache -->|Cache Hit - Returns Correct Version| User_Desktop
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 5:
-...Front Edge""        LLE[Lambda@Edge Func
-----------------------^
-Expecting 'SEMI', 'NEWLINE', 'SPACE', 'EOF', 'subgraph', 'end', 'acc_title', 'acc_descr', 'acc_descr_multiline_value', 'AMP', 'COLON', 'STYLE', 'LINKSTYLE', 'CLASSDEF', 'CLASS', 'CLICK', 'DOWN', 'DEFAULT -->
 ```
 
 ### 5. Architect's Rule of Thumb
@@ -5318,16 +5311,11 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[On-Prem NAS: 700 TB] -->|Ship physically| B[AWS Snowball Device]
-    B -->|AWS imports to S3| C[S3 Standard (temporary)]
+    B -->|AWS imports to S3| C[S3 Standard temporary]
     C -->|Lifecycle Policy: 0 days| D[S3 Glacier Deep Archive]
     D -->|7-year retention| E[Lowest cost storage]
-    D -->|Regulatory request| F[Restore to S3 Standard (12-48 hrs)]
+    D -->|Regulatory request| F[Restore to S3 Standard 12-48 hrs]
     F --> G[Access data]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 3:
-...o S3| C[S3 Standard (temporary)]    C -
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Pars -->
 ```
 
 ### 5. Architect's Rule of Thumb
@@ -5656,20 +5644,15 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph AWS Cloud
-        E[User Requests] --> F[Amazon EKS Cluster<br>(Managed Control Plane)]
-        F --> G[AWS Fargate<br>(Serverless Compute)]
-        G --> H[Amazon DocumentDB<br>(Managed, MongoDB Compatible)]
+    subgraph AWS_Cloud [AWS Cloud]
+        E[User Requests] --> F[Amazon EKS Cluster - Managed Control Plane]
+        F --> G[AWS Fargate - Serverless Compute]
+        G --> H[Amazon DocumentDB - Managed, MongoDB Compatible]
     end
 
     style F fill:#bbf,stroke:#333,stroke-width:2px
     style G fill:#bbf,stroke:#333,stroke-width:2px
     style H fill:#bbf,stroke:#333,stroke-width:2px
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 3:
-...zon EKS Cluster<br/>(Managed Control Pla
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Par -->
 ```
 
 ### 5. Architect's Rule of Thumb

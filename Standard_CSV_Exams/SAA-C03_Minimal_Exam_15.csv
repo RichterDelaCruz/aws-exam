@@ -4078,16 +4078,11 @@ flowchart TD
 ```mermaid
 flowchart TD
     I[Sensors] --> J[Data Ingestion Process]
-    J --> K[Client-side encrypt with KMS<br>Write Parquet to S3]
-    K --> L[S3 Bucket<br>Prefix: /YYYY/MM/DD/]
-    L --> M[Amazon Athena<br>Serverless SQL engine]
-    M --> N[Query: SELECT AVG(temp)<br>WHERE date = '2025-04-10']
+    J --> K[Client-side encrypt with KMS - Write Parquet to S3]
+    K --> L[S3 Bucket - Prefix YYYY MM DD]
+    L --> M[Amazon Athena - Serverless SQL engine]
+    M --> N[Query SELECT AVG temp WHERE date equals 2025-04-10]
     N --> O[Pay only for data scanned]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 6:
-... N[Query: SELECT AVG(temp) WHERE date = 
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Par -->
 ```
 
 ---
@@ -5814,14 +5809,9 @@ The following phrases are the **technical triggers** that point to the correct a
 
 ```mermaid
 flowchart TD
-    A[Company S3 Bucket\n(Region A)] -->|Data Transfer Out\n(Company Pays $)| B[Marketing Firm\n(Region B)]
-    C[Marketing Firm\nAWS Account] -->|Requests Data| A
-    D[Company AWS Account] -->|Pays for all\nData Transfer| E[High Cost]
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 2:
-...mpany S3 Bucket<br/>(Region A)] -->|Data
------------------------^
-Expecting 'SQE', 'DOUBLECIRCLEEND', 'PE', '-)', 'STADIUMEND', 'SUBROUTINEEND', 'PIPE', 'CYLINDEREND', 'DIAMOND_STOP', 'TAGEND', 'TRAPEND', 'INVTRAPEND', 'UNICODE_TEXT', 'TEXT', 'TAGSTART', got 'PS'
-Par -->
+    A[Company S3 Bucket - Region A] -->|Data Transfer Out - Company Pays| B[Marketing Firm - Region B]
+    C[Marketing Firm AWS Account] -->|Requests Data| A
+    D[Company AWS Account] -->|Pays for all Data Transfer| E[High Cost]
 ```
 
 #### Diagram B: Target Architecture (Requester Pays)

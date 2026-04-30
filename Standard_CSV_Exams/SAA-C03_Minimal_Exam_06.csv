@@ -2787,29 +2787,27 @@ flowchart TD
 #### Diagram B: Target Architecture (Correct Answer A)
 ```mermaid
 flowchart TD
-    User[User in Asia] -->|Login Request| CF[CloudFront Edge - Asia]
-    CF -->|Auth Request| LE1[Lambda@Edge - Asia Edge]
-    LE1 -->|Verify Token| Cognito[Amazon Cognito - Global]
-    Cognito -->|Allow/Deny| LE1
-    LE1 -->|Authorization Result| CF
-    CF -->|Serve Cached Content| User
-    User2[User in Europe] -->|Login Request| CF2[CloudFront Edge - Europe]
-    CF2 -->|Auth Request| LE2[Lambda@Edge - Europe Edge]
-    LE2 -->|Verify Token| Cognito
-    Cognito -->|Allow/Deny| LE2
-    LE2 -->|Authorization Result| CF2
-    CF2 -->|Serve Cached Content| User2
-    style User fill:#f9f,stroke:#333,stroke-width:2px
-    style User2 fill:#f9f,stroke:#333,stroke-width:2px
-    style CF fill:#ccffcc,stroke:#00aa00,stroke-width:2px
-    style LE1 fill:#ccffcc,stroke:#00aa00,stroke-width:2px
-    style LE2 fill:#ccffcc,stroke:#00aa00,stroke-width:2px
+    UserAsia[User in Asia] -->|Login Request| CFAsia[CloudFront Edge - Asia]
+    CFAsia -->|Auth Request| LEAsia[Lambda@Edge - Asia Edge]
+    LEAsia -->|Verify Token| Cognito[Amazon Cognito - Global]
+    Cognito -->|Allow/Deny| LEAsia
+    LEAsia -->|Authorization Result| CFAsia
+    CFAsia -->|Serve Cached Content| UserAsia
+    
+    UserEurope[User in Europe] -->|Login Request| CFEurope[CloudFront Edge - Europe]
+    CFEurope -->|Auth Request| LEEurope[Lambda@Edge - Europe Edge]
+    LEEurope -->|Verify Token| Cognito
+    Cognito -->|Allow/Deny| LEEurope
+    LEEurope -->|Authorization Result| CFEurope
+    CFEurope -->|Serve Cached Content| UserEurope
+    
+    style UserAsia fill:#f9f,stroke:#333,stroke-width:2px
+    style UserEurope fill:#f9f,stroke:#333,stroke-width:2px
+    style CFAsia fill:#ccffcc,stroke:#00aa00,stroke-width:2px
+    style CFEurope fill:#ccffcc,stroke:#00aa00,stroke-width:2px
+    style LEAsia fill:#ccffcc,stroke:#00aa00,stroke-width:2px
+    style LEEurope fill:#ccffcc,stroke:#00aa00,stroke-width:2px
     style Cognito fill:#ccffcc,stroke:#00aa00,stroke-width:2px
-<!-- MERMAID_UNFIXABLE: Error: Parse error on line 3:
-...F -->|Auth Request| LE1[Lambda@Edge - As
------------------------^
-Expecting 'AMP', 'COLON', 'DOWN', 'DEFAULT', 'NUM', 'COMMA', 'NODE_STRING', 'BRKT', 'MINUS', 'MULT', 'UNICODE_TEXT', got 'LINK_ID'
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/ -->
 ```
 
 ### 5. Architect's Rule of Thumb
@@ -3421,25 +3419,21 @@ The following phrases are **technical triggers** that point to the correct answe
 
 ```mermaid
 flowchart TD
-    subgraph VPC
-        subgraph PublicSubnet
-            WebEC2[""Web EC2 (Auto Scaling)""]
-            WebSG[""Web Security Group (Default)""]
+    subgraph VPC [VPC]
+        subgraph PublicSubnet [Public Subnet]
+            WebEC2[Web EC2 Auto Scaling]
+            WebSG[Web Security Group Default]
         end
-        subgraph PrivateSubnet
-            RDS[""RDS MySQL""]
-            DBSG[""DB Security Group (Default)""]
+        subgraph PrivateSubnet [Private Subnet]
+            RDS[RDS MySQL]
+            DBSG[DB Security Group Default Deny All Inbound]
         end
     end
 
-    WebEC2 -- ""Attempts MySQL Connection"" --> RDS
-    DBSG -- ""Default: Deny All Inbound"" -->|""Blocked""| WebEC2
+    WebEC2 -- Attempts MySQL Connection --> RDS
+    DBSG -.->|Connection Blocked| WebEC2
     style DBSG fill:#f99,stroke:#333,stroke-width:2px
     style WebEC2 fill:#ff9,stroke:#333,stroke-width:2px
-<!-- MERMAID_UNFIXABLE: Error: Lexical error on line 14. Unrecognized text.
-...: Deny All Inbound"" -- ""Blocked"" --> Web
------------------------^
-Parser.parseError (https://mermaid-cli-intercept.invalid/opt/homebrew/lib/node_modules/@mermaid-js/mermaid-cli/node_modules/mermaid/dist/chunks/mermaid.esm/flowDiagram-ZXTF6DY4.mj -->
 ```
 
 #### Diagram B: Target Architecture (Fixed)
