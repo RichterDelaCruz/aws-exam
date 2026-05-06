@@ -5,7 +5,8 @@ Phase 1: Generate structured explanations for AWS SAA-C03 exam questions using D
 Populates the 'explanation' column in CSV files with a full markdown response that
 includes keyword analysis, distractor breakdown, Mermaid diagrams, and more.
 
-Rows that already have an explanation are skipped (safe to re-run).
+Rows that already have an explanation are skipped UNLESS they have option_e populated,
+in which case the explanation is regenerated to account for the new option.
 The CSV is saved after every question so no data is lost if the script is interrupted.
 
 Usage:
@@ -36,7 +37,15 @@ RATE_LIMIT_DELAY = 1.5   # seconds between requests — respect API rate limits
 MAX_TOKENS = 3000         # enough for the full 7-section structured response
 
 
-def build_prompt(question_text, option_a, option_b, option_c, option_d, correct_answer):
+def build_prompt(question_text, option_a, option_b, option_c, option_d, option_e, correct_answer):
+    options_block = f"""A) {option_a}
+B) {option_b}
+C) {option_c}
+D) {option_d}"""
+    if option_e and option_e.strip():
+        options_block += f"""
+E) {option_e}"""
+
     return f"""### Role:
 You are an AWS Solutions Architect Tutor specializing in the SAA-C03 exam.
 
@@ -47,10 +56,7 @@ Deconstruct the following exam question to help me understand the architectural 
 {question_text}
 
 Options:
-A) {option_a}
-B) {option_b}
-C) {option_c}
-D) {option_d}
+{options_block}
 
 Correct Answer: {correct_answer}
 
@@ -103,10 +109,14 @@ def process_csv(csv_path, api_key, dry_run=False):
         q_num = row.get('question_number', i + 1)
 
         if row.get('explanation', '').strip():
-            print(f'  Q{q_num}: skip (already populated)')
-            continue
-
-        print(f'  Q{q_num} ({i + 1}/{len(rows)}): generating...', end='', flush=True)
+            opt_e = row.get('option_e', '').strip()
+            if not opt_e:
+                print(f'  Q{q_num}: skip (already populated)')
+                continue
+            else:
+                print(f'  Q{q_num}: regenerating (has option_e)...', end='', flush=True)
+        else:
+            print(f'  Q{q_num} ({i + 1}/{len(rows)}): generating...', end='', flush=True)
 
         if dry_run:
             print(' [DRY RUN]')
@@ -118,6 +128,7 @@ def process_csv(csv_path, api_key, dry_run=False):
             row['option_b'],
             row['option_c'],
             row['option_d'],
+            row.get('option_e', ''),
             row['correct_answer'],
         )
 
@@ -147,7 +158,7 @@ def process_csv(csv_path, api_key, dry_run=False):
     if modified:
         print(f'  Saved: {csv_path.name}')
     elif not dry_run:
-        print('  No changes (all rows already populated).')
+        print('  No changes (no rows with option_e, or all already populated).')
 
 
 def main():

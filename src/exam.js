@@ -5,7 +5,16 @@
   // ── Constants ──────────────────────────────────────────────────────────────
   const PASS_THRESHOLD = 0.72; // 72% = ~47/65
   const RESUME_TTL_MS = 4 * 60 * 60 * 1000; // 4 hours
-  const OPTION_KEYS = ['A', 'B', 'C', 'D'];
+
+  /** Get option keys for a question — includes E if option_e exists */
+  function getOptionKeys(q) {
+    return q.optionE && q.optionE.trim() ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
+  }
+
+  /** Whether the question expects multiple correct answers (e.g. "AE") */
+  function isMultiCorrect(correct) {
+    return correct && correct.length > 1;
+  }
 
   // ── SVG Icons ──────────────────────────────────────────────────────────────
   const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
@@ -13,7 +22,8 @@
 
   // ── State ──────────────────────────────────────────────────────────────────
   let currentIndex = 0;
-  let answers = {}; // { questionIndex: 'A'|'B'|'C'|'D' }
+  let answers = {}; // { questionIndex: 'A'|'B'|'C'|'D'|'AE'|... } — sorted string of selected keys
+  let pendingMultiSelections = null; // Set<string> for current multi-correct question (before confirm)
   let submitted = false;
   const examType = EXAM_META.type;
   const examNum = String(EXAM_META.number).padStart(2, '0');
@@ -164,14 +174,23 @@
 
     // Build options
     $optionsList.innerHTML = '';
-    const opts = [
-      { key: 'A', text: q.optionA },
-      { key: 'B', text: q.optionB },
-      { key: 'C', text: q.optionC },
-      { key: 'D', text: q.optionD },
-    ].filter(o => o.text && o.text.trim());
+    const keys = getOptionKeys(q);
+    const opts = keys
+      .map(k => ({ key: k, text: q['option' + k] }))
+      .filter(o => o.text && o.text.trim());
 
+    const isMulti = isMultiCorrect(q.correct);
     const selected = answers[currentIndex] || null;
+
+    // If this is a multi-correct question and not yet answered, init pending selections
+    if (isMulti && !selected) {
+      if (!pendingMultiSelections || currentIndex !== pendingMultiSelections._qIndex) {
+        pendingMultiSelections = new Set();
+        pendingMultiSelections._qIndex = currentIndex;
+      }
+    } else {
+      pendingMultiSelections = null;
+    }
 
     opts.forEach(({ key, text }) => {
       const btn = document.createElement('button');
@@ -180,14 +199,39 @@
 
       if (selected) {
         btn.disabled = true;
-        if (key === q.correct) btn.classList.add('correct');
-        else if (key === selected) btn.classList.add('incorrect');
+        if (isMulti) {
+          // For multi-correct: highlight all correct answers green, wrong selections red
+          if (q.correct.includes(key)) btn.classList.add('correct');
+          else if (selected.includes(key)) btn.classList.add('incorrect');
+        } else {
+          if (key === q.correct) btn.classList.add('correct');
+          else if (key === selected) btn.classList.add('incorrect');
+        }
+      } else if (isMulti && pendingMultiSelections && pendingMultiSelections.has(key)) {
+        btn.classList.add('selected');
       }
 
       btn.innerHTML = `<span class="option-label">${key}</span><span>${escapeHTML(text)}</span>`;
-      btn.addEventListener('click', () => handleAnswer(key));
+
+      if (!selected) {
+        if (isMulti) {
+          btn.addEventListener('click', () => toggleMultiSelection(key));
+        } else {
+          btn.addEventListener('click', () => handleAnswer(key));
+        }
+      }
+
       $optionsList.appendChild(btn);
     });
+
+    // For multi-correct unanswered: add confirm button
+    if (isMulti && !selected) {
+      const confirmBtn = document.createElement('button');
+      confirmBtn.className = 'btn btn-primary confirm-multi-btn';
+      confirmBtn.textContent = 'Confirm Selection';
+      confirmBtn.addEventListener('click', confirmMultiSelection);
+      $optionsList.appendChild(confirmBtn);
+    }
 
     // Feedback panel
     if (selected) {
@@ -209,6 +253,26 @@
     document.getElementById('examMain').scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // ── Multi-selection helpers ────────────────────────────────────────────────
+  function toggleMultiSelection(key) {
+    if (!pendingMultiSelections) return;
+    if (pendingMultiSelections.has(key)) {
+      pendingMultiSelections.delete(key);
+    } else {
+      pendingMultiSelections.add(key);
+    }
+    renderQuestion();
+  }
+
+  function confirmMultiSelection() {
+    if (!pendingMultiSelections || pendingMultiSelections.size === 0) {
+      showToast('Please select at least one option.');
+      return;
+    }
+    const sorted = Array.from(pendingMultiSelections).sort().join('');
+    handleAnswer(sorted);
+  }
+
   // ── Answer handling ────────────────────────────────────────────────────────
   function handleAnswer(key) {
     if (answers[currentIndex]) return; // already answered
@@ -226,12 +290,29 @@
   function showFeedback(q, selected) {
     $feedbackPanel.classList.remove('hidden', 'panel-correct', 'panel-incorrect');
 
-    const isCorrect = selected === q.correct;
+    const isMulti = isMultiCorrect(q.correct);
+    const isCorrect = isMulti
+      ? (selected === q.correct)
+      : (selected === q.correct);
+
     $feedbackPanel.classList.add(isCorrect ? 'panel-correct' : 'panel-incorrect');
     $feedbackResult.className = `feedback-result ${isCorrect ? 'correct-result' : 'incorrect-result'}`;
+
+    // Format correct answer display
+    const formatAnswer = (str) => {
+      if (isMultiCorrect(str)) {
+        return str.split('').map(k => {
+          const text = q['option' + k] || '';
+          return text ? `<strong>${k}</strong>: ${escapeHTML(text)}` : `<strong>${k}</strong>`;
+        }).join('<br>');
+      }
+      return `<strong>${escapeHTML(str)}</strong>`;
+    };
+
     $feedbackResult.innerHTML = isCorrect
-      ? `<span class="result-indicator result-correct">Correct</span> The answer is <strong>${escapeHTML(q.correct)}</strong>.`
-      : `<span class="result-indicator result-incorrect">Incorrect</span> The correct answer is <strong>${escapeHTML(q.correct)}</strong>.`;
+      ? `<span class="result-indicator result-correct">Correct</span>`
+      : `<span class="result-indicator result-incorrect">Incorrect</span>`;
+    $feedbackResult.innerHTML += `<div class="feedback-answer-detail">The correct answer${isMulti ? 's are' : ' is'}:<br>${formatAnswer(q.correct)}</div>`;
 
     // Explanation (Minimal exams only) — rendered as markdown + Mermaid
     renderExplanation($feedbackExplanation, q.explanation || '', `Q${q.number} (${examType} ${examNum})`);
@@ -342,9 +423,12 @@
       card.className = `review-card review-${status}`;
       card.dataset.questionIndex = i;
 
-      const optLabel = (key) => {
-        const map = { A: q.optionA, B: q.optionB, C: q.optionC, D: q.optionD };
-        return map[key] ? `${key}: ${map[key]}` : key;
+      const optLabel = (keys) => {
+        const map = { A: q.optionA, B: q.optionB, C: q.optionC, D: q.optionD, E: q.optionE };
+        if (keys.length > 1) {
+          return keys.split('').map(k => map[k] ? `${k}: ${map[k]}` : k).join('  |  ');
+        }
+        return map[keys] ? `${keys}: ${map[keys]}` : keys;
       };
 
       card.innerHTML = `

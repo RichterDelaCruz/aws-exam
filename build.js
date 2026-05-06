@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { parse } = require('csv-parse/sync');
+const { execSync } = require('child_process');
 
 // ─── Paths ─────────────────────────────────────────────────────────────────
 const ROOT = __dirname;
@@ -13,7 +13,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 
 // ─── Helpers ───────────────────────────────────────────────────────────────
 
-/** Strip watermark text injected into Associate CSV option texts */
+/** Strip watermark text injected into option texts */
 function stripWatermark(text) {
   if (!text) return '';
   return text
@@ -33,26 +33,30 @@ function parseResources(raw) {
     .map(part => part.trim())
     .filter(Boolean)
     .map(part => {
-      // Try to extract a URL
       const urlMatch = part.match(/https?:\/\/[^\s]+/);
       const url = urlMatch ? urlMatch[0] : null;
-      // Label = everything before the URL (strip leading emoji + colon)
       const label = part.replace(/https?:\/\/[^\s]+/, '').replace(/^[^\w]+/, '').replace(/:$/, '').trim();
       return url ? { label: label || 'Link', url } : null;
     })
     .filter(Boolean);
 }
 
-/** Parse one CSV file → array of question objects */
+/** Parse one CSV file → array of question objects using Python's csv module (handles embedded quotes/newlines) */
 function parseCSV(filePath) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  const records = parse(content, {
-    columns: true,
-    skip_empty_lines: true,
-    trim: true,
-    relax_quotes: true,
-    relax_column_count: true,
+  // Use Python to handle the CSV parsing reliably, output JSON on stdout
+  const pythonScript = `
+import csv, json, sys
+with open('${filePath.replace(/'/g, "'\\''")}', 'r', encoding='utf-8', newline='') as f:
+    reader = csv.DictReader(f)
+    rows = [row for row in reader]
+print(json.dumps(rows))
+`;
+  const stdout = execSync('python3', {
+    input: pythonScript,
+    encoding: 'utf8',
+    maxBuffer: 10 * 1024 * 1024,
   });
+  const records = JSON.parse(stdout);
 
   return records.map((r, idx) => ({
     number: parseInt(r['question_number'], 10) || idx + 1,
@@ -62,6 +66,7 @@ function parseCSV(filePath) {
     optionB: stripWatermark(r['option_b'] || ''),
     optionC: stripWatermark(r['option_c'] || ''),
     optionD: stripWatermark(r['option_d'] || ''),
+    optionE: stripWatermark(r['option_e'] || ''),
     correct: (r['correct_answer'] || '').trim().toUpperCase(),
     explanation: (r['explanation'] || '').trim(),
     resources: parseResources(r['resources'] || ''),
@@ -84,7 +89,6 @@ function build() {
 
   ensureDir(PUBLIC_DIR);
   ensureDir(path.join(PUBLIC_DIR, 'minimal'));
-  ensureDir(path.join(PUBLIC_DIR, 'associate'));
 
   // Read templates
   const examTemplate = fs.readFileSync(path.join(SRC_DIR, 'exam-template.html'), 'utf8');
@@ -101,11 +105,10 @@ function build() {
   }
 
   // Collect exam metadata for index page
-  const examIndex = { minimal: [], associate: [] };
+  const examIndex = { minimal: [] };
 
   const types = [
     { key: 'minimal', prefix: 'SAA-C03_Minimal_Exam_' },
-    { key: 'associate', prefix: 'SAA-C03_Associate_Exam_' },
   ];
 
   for (const { key, prefix } of types) {
@@ -162,7 +165,7 @@ function build() {
   console.log('\n  ✓ Generated index.html');
 
   // Summary
-  const total = examIndex.minimal.length + examIndex.associate.length;
+  const total = examIndex.minimal.length;
   console.log(`\n✅ Build complete! ${total} exam pages generated in public/\n`);
 }
 
